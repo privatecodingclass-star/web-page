@@ -1096,6 +1096,8 @@ document.querySelector('#public-regulation-back')?.addEventListener('click', () 
 
 let pdfJsModulePromise;
 let publicDraftZoom = 1;
+let publicDraftPinchStartDistance = 0;
+let publicDraftPinchStartZoom = 1;
 let publicDraftControlsTimer = null;
 const publicPdfDocumentCache = new Map();
 function loadPdfJs() {
@@ -1648,6 +1650,26 @@ function showPublicDraftControls() {
   document.querySelector('#public-draft-reader-scroll')?.addEventListener(eventName, showPublicDraftControls, { passive: true });
 });
 document.querySelector('#public-draft-float-controls')?.addEventListener('pointerdown', showPublicDraftControls);
+
+const publicDraftScrollArea = document.querySelector('#public-draft-reader-scroll');
+publicDraftScrollArea?.addEventListener('touchstart', (event) => {
+  if (event.touches.length !== 2) return;
+  publicDraftPinchStartDistance = touchDistance(event.touches);
+  publicDraftPinchStartZoom = publicDraftZoom;
+}, { passive: true });
+publicDraftScrollArea?.addEventListener('touchmove', (event) => {
+  if (event.touches.length !== 2 || !publicDraftPinchStartDistance) return;
+  event.preventDefault();
+  publicDraftZoom = Math.min(3, Math.max(0.5, publicDraftPinchStartZoom * touchDistance(event.touches) / publicDraftPinchStartDistance));
+  updatePublicDraftZoomControls();
+  showPublicDraftControls();
+}, { passive: false });
+publicDraftScrollArea?.addEventListener('touchend', (event) => {
+  if (event.touches.length === 2) {
+    publicDraftPinchStartDistance = touchDistance(event.touches);
+    publicDraftPinchStartZoom = publicDraftZoom;
+  } else publicDraftPinchStartDistance = 0;
+}, { passive: true });
 
 function updatePublicDraftZoomControls() {
   const percent = Math.round(publicDraftZoom * 100);
