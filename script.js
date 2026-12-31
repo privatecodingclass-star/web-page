@@ -1,4 +1,22 @@
 const menuButton = document.querySelector('.menu-toggle');
+const themeButton = document.querySelector('.theme-toggle');
+const PUBLIC_THEME_KEY = 'relasihukum-public-theme';
+function setPublicTheme(isDark) {
+  document.body.classList.toggle('dark-mode', isDark);
+  if (!themeButton) return;
+  themeButton.setAttribute('aria-pressed', String(isDark));
+  themeButton.setAttribute('aria-label', isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
+  themeButton.querySelector('.theme-toggle-label').textContent = isDark ? 'Mode terang' : 'Mode gelap';
+  themeButton.querySelector('.theme-toggle > span:first-child').textContent = isDark ? 'L' : 'D';
+}
+let savedPublicTheme = 'light';
+try { savedPublicTheme = localStorage.getItem(PUBLIC_THEME_KEY) || 'light'; } catch (_) {}
+setPublicTheme(savedPublicTheme === 'dark');
+themeButton?.addEventListener('click', () => {
+  const isDark = !document.body.classList.contains('dark-mode');
+  setPublicTheme(isDark);
+  try { localStorage.setItem(PUBLIC_THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
+});
 const navigation = document.querySelector('.main-nav');
 const mainContent = document.querySelector('main');
 const articlePage = document.querySelector('#artikel-view');
@@ -426,7 +444,7 @@ function articleExcerpt(html, limit = 135) {
   if (text.length <= limit) return text;
   const excerpt = text.slice(0, limit);
   const lastWordBoundary = excerpt.lastIndexOf(' ');
-  return `${excerpt.slice(0, lastWordBoundary > limit * 0.7 ? lastWordBoundary : limit).trimEnd()}…`;
+  return `${excerpt.slice(0, lastWordBoundary > limit * 0.7 ? lastWordBoundary : limit).trimEnd()}...`;
 }
 
 function articleDate(article) {
@@ -497,7 +515,7 @@ function makeArticleCard(article, index, featured = false) {
     if (!article.gambar) {
       const symbol = document.createElement('span');
       symbol.className = 'image-symbol';
-      symbol.textContent = '§';
+      symbol.textContent = String.fromCharCode(0x00A7);
       imageLink.append(symbol);
     }
     card.append(imageLink);
@@ -601,7 +619,7 @@ async function openPublicArticle(id, syncUrl = true) {
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'article-detail-back';
-    back.textContent = '← Kembali ke daftar artikel';
+    back.textContent = '< Kembali ke daftar artikel';
     back.addEventListener('click', () => {
       detail.hidden = true;
       browser.hidden = false;
@@ -664,7 +682,7 @@ async function openPublicArticle(id, syncUrl = true) {
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'article-detail-back';
-    back.textContent = '← Kembali ke daftar artikel';
+    back.textContent = '< Kembali ke daftar artikel';
     back.addEventListener('click', () => { detail.hidden = true; browser.hidden = false; if (hero) hero.hidden = false; syncPageUrl('#artikel-view', true); });
     detail.append(back);
   }
@@ -970,7 +988,7 @@ function openPublicRegulationsForTag(tagName, syncUrl = true) {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'regulation-back';
-  back.textContent = '← Kembali ke Regulasi';
+  back.textContent = '< Kembali ke Regulasi';
     back.addEventListener('click', () => {
       results.hidden = true;
       browser.hidden = false;
@@ -1148,7 +1166,7 @@ async function renderPublicPdf(action, id, container, lockAfterFirstPage = false
         const lock = document.createElement('button');
         lock.type = 'button';
         lock.className = 'pdf-page-lock-icon';
-        lock.textContent = '🔒';
+        lock.textContent = String.fromCodePoint(0x1F512);
         lock.setAttribute('aria-label', 'Buka informasi akses dokumen');
         lock.addEventListener('click', openLockPaymentDialog);
         veil.append(lock);
